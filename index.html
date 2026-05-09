@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H Builds — Lead Database</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #07080F;
+    --surface: #0E1018;
+    --border: #1E2130;
+    --accent: #C9A84C;
+    --accent2: #4C8DC9;
+    --text: #E8EAF0;
+    --muted: #6B7180;
+    --green: #4CAF7A;
+    --red: #CF5050;
+    --tag-bg: #151822;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--text); }
+
+  .stats {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .controls {
+    padding: 16px 32px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 73px;
+    z-index: 99;
+  }
+
+  input[type="text"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    outline: none;
+    width: 240px;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  .count-badge {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .count-badge span { color: var(--accent); font-weight: 500; }
+
+  .table-wrap {
+    overflow-x: auto;
+    padding: 0 32px 40px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    min-width: 900px;
+  }
+
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    padding: 10px 12px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+
+  th:hover { color: var(--accent); }
+
+  th.sorted { color: var(--accent); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--surface); }
+
+  td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    max-width: 220px;
+  }
+
+  .business-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  .area-tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .niche-tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .niche-barber    { background: #1a1208; color: #C9A84C; border-color: #2e220f; }
+  .niche-dental    { background: #081a15; color: #4CAF7A; border-color: #0f2e1f; }
+  .niche-restaurant{ background: #1a0c08; color: #C97A4C; border-color: #2e1a0f; }
+  .niche-plumber   { background: #081218; color: #4C8DC9; border-color: #0f1e2e; }
+  .niche-electrician{background: #181408; color: #C9C44C; border-color: #2e280f; }
+  .niche-painter   { background: #150818; color: #A44CC9; border-color: #22082e; }
+  .niche-roofing   { background: #180808; color: #CF5050; border-color: #2e0f0f; }
+  .niche-landscaping{background: #0c1808; color: #7AC94C; border-color: #182e0f; }
+  .niche-bricklaying{background: #180e08; color: #C98A4C; border-color: #2e1a0f; }
+
+  .stars {
+    color: var(--accent);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .review-count {
+    color: var(--muted);
+    font-size: 11px;
+    margin-left: 4px;
+  }
+
+  .website-yes {
+    color: var(--red);
+    font-size: 11px;
+  }
+
+  .website-no {
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .phone-link {
+    color: var(--accent2);
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .phone-link:hover { color: var(--accent); text-decoration: underline; }
+
+  .no-phone { color: var(--muted); font-size: 11px; }
+
+  .priority-high {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+
+  .priority-mid {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  .priority-low {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .no-data { color: var(--muted); font-size: 11px; }
+
+  .empty {
+    text-align: center;
+    padding: 60px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Niche filter pills */
+  .pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .pill:hover, .pill.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #1a1208;
+  }
+
+  .pill.active { font-weight: 500; }
+
+  @media (max-width: 600px) {
+    header, .controls { padding: 16px; }
+    .table-wrap { padding: 0 8px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">H.<span>Builds</span> — Lead DB</div>
+  <div class="stats">
+    <div class="stat"><span class="stat-num" id="totalCount">0</span><span class="stat-label">Total Leads</span></div>
+    <div class="stat"><span class="stat-num" id="noWebCount">0</span><span class="stat-label">No Website</span></div>
+    <div class="stat"><span class="stat-num" id="highPrioCount">0</span><span class="stat-label">High Priority</span></div>
+    <div class="stat"><span class="stat-num" id="nicheCount">0</span><span class="stat-label">Niches</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Search business name or area…">
+  <select id="areaFilter">
+    <option value="">All Areas</option>
+    <option>Birmingham</option>
+    <option>Handsworth</option>
+    <option>Erdington</option>
+    <option>Lozells</option>
+    <option>Smethwick</option>
+    <option>West Bromwich</option>
+    <option>Dudley</option>
+    <option>Wolverhampton</option>
+    <option>Solihull</option>
+    <option>Walsall</option>
+    <option>Harborne</option>
+    <option>Balsall Heath</option>
+    <option>Alum Rock</option>
+    <option>Sparkbrook</option>
+    <option>Halesowen</option>
+    <option>Sutton Coldfield</option>
+  </select>
+  <select id="websiteFilter">
+    <option value="">All</option>
+    <option value="no">No Website (Hot Leads)</option>
+    <option value="yes">Has Website</option>
+  </select>
+  <div class="count-badge">Showing <span id="shownCount">0</span> leads</div>
+</div>
+
+<div class="controls" style="top: 129px; padding-top: 10px; padding-bottom: 10px;">
+  <div class="pills" id="nichePills"></div>
+</div>
+
+<div class="table-wrap">
+  <table id="leadsTable">
+    <thead>
+      <tr>
+        <th>P</th>
+        <th data-col="name">Business Name</th>
+        <th data-col="niche">Niche</th>
+        <th data-col="area">Area</th>
+        <th data-col="reviews">Reviews</th>
+        <th data-col="rating">Rating</th>
+        <th data-col="website">Website?</th>
+        <th data-col="phone">Phone / WhatsApp</th>
+        <th data-col="address">Address</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div class="empty" id="emptyState" style="display:none;">No leads match your filters.</div>
+</div>
+
+<script>
+const leads = [
+  // ─── BARBERS (95 leads) ───────────────────────────────────────────────────
+  {name:"Slim's Barber",niche:"barber",area:"Handsworth",reviews:116,rating:4.9,website:"no",phone:"",address:"8 Station Rd, Birmingham B21 0EY"},
+  {name:"Turkish Barber Aston",niche:"barber",area:"Aston",reviews:211,rating:4.8,website:"no",phone:"+44 7521 245441",address:"227 Aston Ln, Birmingham B20 3HY"},
+  {name:"Fresh Cutz Barbers",niche:"barber",area:"Handsworth",reviews:97,rating:4.8,website:"no",phone:"+44 7563 464191",address:"294 Soho Rd, Birmingham B21 9LZ"},
+  {name:"KURD CUTZ",niche:"barber",area:"Handsworth",reviews:64,rating:4.4,website:"no",phone:"",address:"343 Soho Rd, Birmingham B21 9SE"},
+  {name:"Soho Barbers",niche:"barber",area:"Handsworth",reviews:75,rating:4.5,website:"no",phone:"+44 121 448 0072",address:"338B Soho Rd, Birmingham B21 9QL"},
+  {name:"G Barbers",niche:"barber",area:"Handsworth",reviews:23,rating:4.5,website:"no",phone:"+44 7852 329292",address:"42 Grove Ln, Birmingham B21 9EP"},
+  {name:"Kay's Barber",niche:"barber",area:"Lozells",reviews:56,rating:4.6,website:"no",phone:"+44 7411 544496",address:"127 Lozells Rd, Birmingham B19 2TR"},
+  {name:"RAYZ BARBER SHOP",niche:"barber",area:"Lozells",reviews:60,rating:4.5,website:"no",phone:"+44 121 820 9009",address:"42 Lozells Rd, Birmingham B19 2TH"},
+  {name:"Ehsan Hair Dresser",niche:"barber",area:"Alum Rock",reviews:97,rating:4.7,website:"no",phone:"+44 7877 379123",address:"412 Alum Rock Rd, Birmingham B8 3HT"},
+  {name:"Abbas Barbers",niche:"barber",area:"Alum Rock",reviews:78,rating:4.6,website:"no",phone:"+44 7982 000786",address:"310 Alum Rock Rd, Birmingham B8 3DD"},
+  {name:"Sultan Cutz",niche:"barber",area:"Erdington",reviews:139,rating:4.9,website:"no",phone:"+44 7497 378787",address:"46B High St, Birmingham B23 6RH"},
+  {name:"TMG Barbers",niche:"barber",area:"Erdington",reviews:141,rating:4.9,website:"no",phone:"+44 7555 799321",address:"246 Slade Rd, Birmingham B23 7RH"},
+  {name:"TurkishBarber Erdington",niche:"barber",area:"Erdington",reviews:131,rating:4.5,website:"no",phone:"+44 121 386 5157",address:"278 High St, Birmingham B23 6SN"},
+  {name:"Turkish Barbers Perry Common",niche:"barber",area:"Erdington",reviews:100,rating:4.7,website:"no",phone:"+44 121 448 7557",address:"5 Perry Common Rd, Birmingham B23 7AB"},
+  {name:"FADEZ CULTURE AND LOX",niche:"barber",area:"Erdington",reviews:52,rating:4.9,website:"no",phone:"+44 7784 288742",address:"76 Gravelly Hill N, Birmingham B23 6BB"},
+  {name:"MJ BARBERS",niche:"barber",area:"Balsall Heath",reviews:395,rating:4.9,website:"no",phone:"+44 7826 489088",address:"147 Ladypool Rd, Birmingham B12 8LH"},
+  {name:"Oslo's Barbers",niche:"barber",area:"Balsall Heath",reviews:581,rating:4.9,website:"check",phone:"+44 121 820 4997",address:"286 Stratford Rd, Birmingham B11 1AA"},
+  {name:"SAM BARBER CLUB",niche:"barber",area:"Balsall Heath",reviews:301,rating:4.8,website:"no",phone:"",address:"422 Moseley Rd, Birmingham B12 9AT"},
+  {name:"Scuts Barbershop",niche:"barber",area:"Balsall Heath",reviews:319,rating:4.8,website:"no",phone:"+44 7438 467398",address:"132 Stoney Ln, Birmingham B12 8AQ"},
+  {name:"Baz Cutz",niche:"barber",area:"Balsall Heath",reviews:201,rating:4.9,website:"no",phone:"+44 7763 636379",address:"558 Moseley Rd, Birmingham B12 9AD"},
+  {name:"MH Barber",niche:"barber",area:"Sparkbrook",reviews:62,rating:5.0,website:"no",phone:"+44 7487 515308",address:"336 Stratford Rd, Birmingham B11 4AA"},
+  {name:"Abyssinia Barbers",niche:"barber",area:"Sparkbrook",reviews:31,rating:4.8,website:"no",phone:"+44 7983 410143",address:"167 Stratford Rd, Birmingham B11 1RB"},
+  {name:"Shiny Barbers",niche:"barber",area:"Smethwick",reviews:502,rating:5.0,website:"no",phone:"+44 7307 887191",address:"426 High St, Smethwick B66 3PJ"},
+  {name:"Kurd Fade",niche:"barber",area:"Smethwick",reviews:205,rating:4.7,website:"no",phone:"+44 7463 276618",address:"43 Cape Hill, Smethwick B66 4SF"},
+  {name:"Popular Barbers",niche:"barber",area:"Bearwood",reviews:150,rating:4.9,website:"no",phone:"+44 7939 085705",address:"118 Poplar Rd, Smethwick B66 4AP"},
+  {name:"J Cuts",niche:"barber",area:"Smethwick",reviews:98,rating:4.9,website:"no",phone:"+44 7480 305463",address:"266A Londonderry Ln, Smethwick B67 7EW"},
+  {name:"Kurd Cut",niche:"barber",area:"Smethwick",reviews:56,rating:4.9,website:"no",phone:"+44 7892 927878",address:"90 Cape Hill, Smethwick B66 4PB"},
+  {name:"H Barbers",niche:"barber",area:"Smethwick",reviews:43,rating:4.8,website:"no",phone:"+44 7459 306404",address:"29 Waterloo Rd, Smethwick B66 4JU"},
+  {name:"Barberama Barbershop",niche:"barber",area:"Dudley",reviews:231,rating:5.0,website:"no",phone:"+44 1384 438663",address:"48 Priory Rd, Dudley DY1 4ET"},
+  {name:"Dubai Barbers Club",niche:"barber",area:"Sedgley",reviews:232,rating:5.0,website:"no",phone:"+44 1384 523194",address:"11 Bilston St, Sedgley DY3 1JA"},
+  {name:"Sedgley VIP Turkish Barber",niche:"barber",area:"Sedgley",reviews:207,rating:4.9,website:"no",phone:"+44 1902 468372",address:"3H High St, Sedgley DY3 1RP"},
+  {name:"COLUCCIS CHOPSHOP",niche:"barber",area:"Dudley",reviews:166,rating:5.0,website:"check",phone:"+44 1902 219183",address:"35 Park Rd, Dudley DY1 4JN"},
+  {name:"Subby Fades",niche:"barber",area:"Dudley",reviews:125,rating:4.9,website:"no",phone:"+44 7491 475092",address:"4 The Broadway, Dudley DY1 4AR"},
+  {name:"Chop Shop Barbers",niche:"barber",area:"Dudley",reviews:115,rating:4.9,website:"no",phone:"+44 7871 995102",address:"79 Russells Hall Rd, Dudley DY1 2JW"},
+  {name:"RK Barbers",niche:"barber",area:"Dudley",reviews:108,rating:4.9,website:"no",phone:"+44 7414 838005",address:"169 High St, Dudley DY1 1QD"},
+  {name:"FADE BARBERS",niche:"barber",area:"Dudley",reviews:97,rating:5.0,website:"no",phone:"+44 7960 549813",address:"39 Cole St, Dudley DY2 9PA"},
+  {name:"Dudley ALL STAR Barber",niche:"barber",area:"Dudley",reviews:76,rating:4.9,website:"no",phone:"",address:"5-7 Lake St, Dudley DY3 2AU"},
+  {name:"Cut Above Barbers",niche:"barber",area:"Wednesfield",reviews:596,rating:5.0,website:"no",phone:"+44 1902 964084",address:"2 Wood End Rd, Wolverhampton WV11 1NR"},
+  {name:"Wolves Barber",niche:"barber",area:"Wolverhampton",reviews:594,rating:4.9,website:"no",phone:"+44 7853 534111",address:"5A Market St, Wolverhampton WV1 3AE"},
+  {name:"Brother's Cave Barber",niche:"barber",area:"Wolverhampton",reviews:368,rating:5.0,website:"no",phone:"+44 7349 599937",address:"46 Windermere Rd, Wolverhampton WV6 9DF"},
+  {name:"Friends Barber",niche:"barber",area:"Wolverhampton",reviews:285,rating:5.0,website:"no",phone:"+44 7445 112884",address:"276 Deans Rd, Wolverhampton WV1 2AW"},
+  {name:"ONE STOP BARBERS",niche:"barber",area:"Wolverhampton",reviews:251,rating:4.9,website:"no",phone:"+44 7440 333448",address:"272 Dudley Rd, Wolverhampton WV2 3JU"},
+  {name:"BS7 Barbershop",niche:"barber",area:"Wolverhampton",reviews:102,rating:4.7,website:"no",phone:"+44 1902 546614",address:"9 Warstones Dr, Wolverhampton WV4 4PP"},
+  {name:"Kingz Cutz Barber",niche:"barber",area:"West Bromwich",reviews:313,rating:4.6,website:"no",phone:"+44 7456 675054",address:"301 High St, West Bromwich B70 8EN"},
+  {name:"Seven Star Barbers",niche:"barber",area:"West Bromwich",reviews:230,rating:4.8,website:"no",phone:"+44 121 439 2522",address:"High St, West Bromwich B70 7QU"},
+  {name:"Cuts & Fades",niche:"barber",area:"West Bromwich",reviews:114,rating:4.6,website:"no",phone:"+44 7575 759647",address:"25 Carter's Grn, West Bromwich B70 9QP"},
+  {name:"47 Fadez",niche:"barber",area:"West Bromwich",reviews:44,rating:5.0,website:"no",phone:"+44 7958 527900",address:"216 Birmingham Rd, West Bromwich B70 6QJ"},
+  {name:"Dollaro Barbers",niche:"barber",area:"West Bromwich",reviews:57,rating:4.9,website:"no",phone:"",address:"395 High St, West Bromwich B70 9QW"},
+  {name:"Marmaris Barbers",niche:"barber",area:"Solihull",reviews:346,rating:4.9,website:"no",phone:"+44 7432 354043",address:"45 Warwick Rd, Olton B92 7HS"},
+  {name:"Solihull Barbers (Ice Rink)",niche:"barber",area:"Solihull",reviews:221,rating:4.9,website:"no",phone:"+44 7716 451436",address:"119 Hobs Moat Rd, Solihull B92 8JN"},
+  {name:"Lincoln Barbershop",niche:"barber",area:"Solihull",reviews:153,rating:4.9,website:"no",phone:"+44 7521 248383",address:"178 Lincoln Rd N, Birmingham B27 6RP"},
+  {name:"KD Barbers",niche:"barber",area:"Solihull",reviews:144,rating:4.9,website:"no",phone:"+44 7472 726256",address:"61 Yew Tree Ln, Solihull B91 2NX"},
+  {name:"London Look Barber Shop",niche:"barber",area:"Solihull",reviews:139,rating:5.0,website:"no",phone:"+44 7460 778066",address:"379 Stratford Rd, Shirley B90 3BW"},
+  {name:"IBBY BARBERS",niche:"barber",area:"Walsall",reviews:453,rating:4.9,website:"no",phone:"+44 7311 729030",address:"15 High St, Walsall Wood WS9 9LR"},
+  {name:"KURD STYLE",niche:"barber",area:"Walsall",reviews:163,rating:5.0,website:"no",phone:"+44 7777 202414",address:"27C W Bromwich St, Walsall WS1 4BP"},
+  {name:"Walsall Barber",niche:"barber",area:"Walsall",reviews:113,rating:4.9,website:"no",phone:"+44 7757 277376",address:"9 Bridge St, Walsall WS1 1DP"},
+  {name:"Sis Barber Shop",niche:"barber",area:"Walsall",reviews:58,rating:5.0,website:"no",phone:"+44 7386 032631",address:"Unit 12, Shopping Centre, Walsall WS1 1PY"},
+
+  // ─── DENTAL ───────────────────────────────────────────────────────────────
+  {name:"Scott Arms Dental Practice",niche:"dental",area:"Great Barr",reviews:2533,rating:4.7,website:"check",phone:"+44 121 357 5000",address:"914-916 Walsall Rd, Birmingham B42 1TG"},
+  {name:"Edgbaston Dental Centre",niche:"dental",area:"Edgbaston",reviews:617,rating:4.5,website:"check",phone:"+44 121 440 2751",address:"127 Pershore Rd, Birmingham B5 7NX"},
+  {name:"BPI Dental",niche:"dental",area:"Harborne",reviews:525,rating:4.8,website:"check",phone:"+44 121 427 3210",address:"115 Court Oak Rd, Birmingham B17 9AA"},
+  {name:"Sherwood Dental Practice",niche:"dental",area:"Hall Green",reviews:560,rating:4.8,website:"check",phone:"+44 121 777 4455",address:"635 Shirley Rd, Birmingham B28 9JU"},
+  {name:"Purity Dental Dudley",niche:"dental",area:"Dudley",reviews:420,rating:4.1,website:"check",phone:"+44 1384 252387",address:"74 Dixons Green Rd, Dudley DY2 7DJ"},
+  {name:"The Dentist Great Barr",niche:"dental",area:"Great Barr",reviews:394,rating:4.7,website:"check",phone:"+44 1922 624900",address:"341 Birmingham Rd, Great Barr B43 7AP"},
+  {name:"Dudley Road Dental Practice",niche:"dental",area:"Wolverhampton",reviews:294,rating:4.1,website:"no",phone:"+44 1902 450445",address:"158 Dudley Rd, Wolverhampton WV2 3DN"},
+  {name:"Synergy Dental Birmingham",niche:"dental",area:"Birmingham",reviews:240,rating:4.2,website:"check",phone:"+44 121 630 2880",address:"53 Hooper St, Birmingham B18 7AP"},
+  {name:"Harborne Dental Practice",niche:"dental",area:"Harborne",reviews:306,rating:4.8,website:"check",phone:"+44 121 420 2323",address:"177 Knightlow Rd, Birmingham B17 8PY"},
+  {name:"The Dentist at Liberty Place",niche:"dental",area:"Birmingham",reviews:275,rating:4.8,website:"check",phone:"+44 121 633 9535",address:"26-38 Sheepcote St, Birmingham B16 8AE"},
+  {name:"Pentwyn Dental Surgery",niche:"dental",area:"West Bromwich",reviews:178,rating:3.9,website:"no",phone:"+44 121 553 1274",address:"91 Hill Top, West Bromwich B70 0PX"},
+  {name:"Bhandal Dental Practice Dudley",niche:"dental",area:"Dudley",reviews:160,rating:3.4,website:"check",phone:"+44 1384 245960",address:"190 High St, Dudley DY1 1QE"},
+  {name:"Gables Dental Practice",niche:"dental",area:"Dudley",reviews:98,rating:3.4,website:"no",phone:"+44 1384 255570",address:"9 St James's Rd, Dudley DY1 1JG"},
+  {name:"St Johns Dental Practice",niche:"dental",area:"Birmingham",reviews:116,rating:4.8,website:"check",phone:"+44 121 643 0610",address:"18 Bennetts Hill, Birmingham B2 5QJ"},
+  {name:"J S Kainth & Associates",niche:"dental",area:"West Bromwich",reviews:51,rating:3.3,website:"no",phone:"+44 121 553 2268",address:"394 High St, West Bromwich B70 9LB"},
+  {name:"Church Square Dental",niche:"dental",area:"Oldbury",reviews:30,rating:4.1,website:"no",phone:"+44 121 544 6789",address:"10A Church Square, Oldbury B69 4DX"},
+  {name:"Great Bridge Dental Practice",niche:"dental",area:"Tipton",reviews:45,rating:3.5,website:"no",phone:"+44 121 557 9342",address:"11 Market Pl, Tipton DY4 7AR"},
+  {name:"Priory Dental Practice",niche:"dental",area:"Birmingham",reviews:88,rating:4.8,website:"check",phone:"+44 121 204 4310",address:"Woodcock St, Birmingham B4 7ET"},
+
+  // ─── RESTAURANT & BAR ─────────────────────────────────────────────────────
+  {name:"Soho Tavern",niche:"restaurant",area:"Handsworth",reviews:4818,rating:4.6,website:"check",phone:"+44 7492 544494",address:"407 Park Rd, Birmingham B18 5SR"},
+  {name:"Luna Springs Digbeth",niche:"restaurant",area:"Birmingham",reviews:2292,rating:4.6,website:"check",phone:"+44 121 663 6293",address:"Digbeth Arena, Birmingham B9 4AG"},
+  {name:"Blac Restaurant",niche:"restaurant",area:"Sparkbrook",reviews:1978,rating:4.5,website:"check",phone:"+44 121 820 8154",address:"512 Stratford Rd, Birmingham B11 4AH"},
+  {name:"The Hamstead Hill",niche:"restaurant",area:"Handsworth Wood",reviews:909,rating:4.3,website:"no",phone:"+44 121 296 6809",address:"113 Hamstead Hill, Birmingham B20 1BX"},
+  {name:"The Grove Bar & Restaurant",niche:"restaurant",area:"Handsworth",reviews:1787,rating:4.4,website:"no",phone:"+44 121 554 3120",address:"279 Grove Ln, Birmingham B20 2HA"},
+  {name:"African Village Restaurant",niche:"restaurant",area:"Hockley",reviews:742,rating:3.9,website:"no",phone:"+44 121 554 3901",address:"381 Farm St, Birmingham B19 2TX"},
+  {name:"The Hockley Brook Bar",niche:"restaurant",area:"Handsworth",reviews:303,rating:3.9,website:"no",phone:"+44 121 554 3203",address:"68 Nineveh Rd, Birmingham B21 0TE"},
+  {name:"Lime n Chilli Restaurant",niche:"restaurant",area:"Handsworth",reviews:446,rating:4.0,website:"no",phone:"+44 121 523 0555",address:"72 Soho Rd, Birmingham B21 9BH"},
+  {name:"Calthorpe Arms",niche:"restaurant",area:"Handsworth",reviews:248,rating:4.3,website:"no",phone:"+44 121 356 3844",address:"155 Wellington Rd, Birmingham B20 2DZ"},
+  {name:"Nirvana Restaurant & Bar",niche:"restaurant",area:"Handsworth",reviews:19,rating:4.7,website:"no",phone:"+44 7940 033137",address:"348 Soho Rd, Birmingham B21 9QL"},
+
+  // ─── PLUMBING & HEATING ───────────────────────────────────────────────────
+  {name:"Perry Plumbing & Heating",niche:"plumber",area:"Sutton Coldfield",reviews:319,rating:4.9,website:"check",phone:"+44 121 387 0304",address:"Back Grove Farm, Sutton Coldfield B76 9QN"},
+  {name:"Mac Plumbing And Heating",niche:"plumber",area:"Birmingham",reviews:112,rating:5.0,website:"no",phone:"+44 121 448 4356",address:"56 Heybarnes Rd, Birmingham B10 9JA"},
+  {name:"Summit Plumbing & Heating",niche:"plumber",area:"Birmingham",reviews:94,rating:4.9,website:"no",phone:"+44 7908 045029",address:"26 Westhaven Dr, Birmingham B31 1DR"},
+  {name:"AB Plumbing & Heating",niche:"plumber",area:"King's Norton",reviews:74,rating:4.9,website:"check",phone:"+44 345 163 0022",address:"Unit 1, 202 Pershore Rd S, Birmingham B30 3EU"},
+  {name:"Matt Plumbing and Heating",niche:"plumber",area:"Birmingham",reviews:48,rating:4.6,website:"no",phone:"+44 7958 591079",address:"8 Thetford Rd, Birmingham B42 2JB"},
+
+  // ─── ELECTRICIAN ──────────────────────────────────────────────────────────
+  {name:"MJB Electrical Services",niche:"electrician",area:"Halesowen",reviews:317,rating:5.0,website:"no",phone:"+44 7941 746878",address:"47 Drews Holloway, Halesowen B63 2AG"},
+  {name:"Techfix Electric Ltd",niche:"electrician",area:"Birmingham",reviews:107,rating:4.8,website:"check",phone:"+44 7852 389539",address:"Unit 037, 1 Rocky Ln, Birmingham B6 5RQ"},
+  {name:"City Electrical Services",niche:"electrician",area:"Birmingham",reviews:75,rating:5.0,website:"no",phone:"+44 7875 603686",address:"86 Kingswood Rd, Birmingham B13 9AP"},
+  {name:"B&B Electrical Ltd",niche:"electrician",area:"Birmingham",reviews:71,rating:4.9,website:"no",phone:"+44 7932 955109",address:"91 Wisley Way, Birmingham B32 2JU"},
+  {name:"A M Electrical Installations",niche:"electrician",area:"Birmingham",reviews:48,rating:4.9,website:"no",phone:"+44 7785 781652",address:"8 Islington Row, Birmingham B15 1LD"},
+  {name:"RSS Electrical Services",niche:"electrician",area:"Harborne",reviews:31,rating:4.8,website:"no",phone:"+44 121 427 1911",address:"185-187 High St, Harborne B17 9QG"},
+  {name:"R & L Electrical Services",niche:"electrician",area:"Birmingham",reviews:24,rating:5.0,website:"no",phone:"+44 7840 797266",address:"22 Edward Rd, Birmingham B14 5UA"},
+
+  // ─── PAINTER & DECORATOR ──────────────────────────────────────────────────
+  {name:"Hendrickson Decorating LTD",niche:"painter",area:"Birmingham",reviews:109,rating:4.9,website:"check",phone:"+44 7903 404400",address:"83-85 Hagley Rd, Birmingham B16 8QG"},
+  {name:"My Elegant Home",niche:"painter",area:"Birmingham",reviews:48,rating:4.7,website:"no",phone:"+44 121 514 0762",address:"17 School Rd, Birmingham B28 8JG"},
+  {name:"Paint King UK Decorating",niche:"painter",area:"Birmingham",reviews:33,rating:5.0,website:"no",phone:"+44 7470 992661",address:"Bincomb Ave, Birmingham B26 2UY"},
+  {name:"Reece Underhill Painting",niche:"painter",area:"Birmingham",reviews:35,rating:5.0,website:"no",phone:"+44 7999 636799",address:"11 Skye Cl, Birmingham B36 0NJ"},
+  {name:"JC Decorators City & Guilds",niche:"painter",area:"Birmingham",reviews:31,rating:5.0,website:"no",phone:"+44 121 770 5763",address:"773 Chester Rd, Birmingham B37 6QS"},
+  {name:"PDS Painting Birmingham",niche:"painter",area:"Birmingham",reviews:21,rating:5.0,website:"no",phone:"+44 121 752 9229",address:"67 Princip St, Birmingham B4 6LN"},
+  {name:"DLG Painting & Decorating",niche:"painter",area:"Birmingham",reviews:39,rating:4.9,website:"no",phone:"+44 7737 300160",address:"Vista Grn, Birmingham B38 9PD"},
+
+  // ─── CONSTRUCTION & ROOFING ───────────────────────────────────────────────
+  {name:"Your Space Innovations Roofing",niche:"roofing",area:"Erdington",reviews:158,rating:4.9,website:"check",phone:"+44 7932 211899",address:"582-586 Kingsbury Rd, Birmingham B24 9ND"},
+  {name:"Bratt Builders & Roofing",niche:"roofing",area:"Harborne",reviews:181,rating:4.9,website:"check",phone:"+44 121 427 2037",address:"2 Gordon Rd, Birmingham B17 9HB"},
+  {name:"Windsor Roofing Solutions",niche:"roofing",area:"Birmingham",reviews:139,rating:5.0,website:"no",phone:"+44 7948 893498",address:"54 Cheltenham Dr, Birmingham B36 8QG"},
+  {name:"Mark Seeney Roofing",niche:"roofing",area:"Birmingham",reviews:75,rating:4.9,website:"no",phone:"+44 7863 119298",address:"26 Shipley Grove, Birmingham B29 5DL"},
+  {name:"SRB Roofing & Building",niche:"roofing",area:"Birmingham",reviews:52,rating:5.0,website:"no",phone:"+44 7986 238319",address:"Highters Heath Ln, Birmingham B14 4NZ"},
+  {name:"Birmingham Flat Roofing",niche:"roofing",area:"Birmingham",reviews:51,rating:4.9,website:"no",phone:"+44 121 659 6691",address:"Kingsleigh Dr, Birmingham B36 9DQ"},
+  {name:"SB Margan Roofing",niche:"roofing",area:"Birmingham",reviews:49,rating:4.9,website:"no",phone:"+44 7580 085430",address:"121 Merritt's Hill, Birmingham B31 1PA"},
+  {name:"PRO TOP Roofing",niche:"roofing",area:"Birmingham",reviews:49,rating:5.0,website:"no",phone:"+44 121 673 2752",address:"83-85 Hagley Rd, Birmingham B16 8QG"},
+  {name:"Tradeworx Solutions",niche:"roofing",area:"Birmingham",reviews:45,rating:4.8,website:"check",phone:"+44 7347 229518",address:"11 St Paul's Square, Birmingham B3 1RB"},
+  {name:"CR Building & Roofing",niche:"roofing",area:"Birmingham",reviews:10,rating:5.0,website:"no",phone:"+44 121 745 4100",address:"11 Twickenham Dr, Birmingham B13 8LY"},
+
+  // ─── LANDSCAPING & GARDENING ──────────────────────────────────────────────
+  {name:"Flowers Landscape Gardening",niche:"landscaping",area:"Birmingham",reviews:220,rating:4.5,website:"check",phone:"+44 7773 503816",address:"140 Perch Ave, Birmingham B37 5NB"},
+  {name:"J Kelly Gardening & Landscaping",niche:"landscaping",area:"Birmingham",reviews:113,rating:4.9,website:"no",phone:"+44 7718 620226",address:"115 Hazelwell Cres, Birmingham B30 2QE"},
+  {name:"F.B & Sons Lawns & Landscapes",niche:"landscaping",area:"Birmingham",reviews:91,rating:4.9,website:"check",phone:"+44 121 339 5070",address:"73A New Rd, Rubery B45 9JT"},
+  {name:"Ace With Spades Gardening",niche:"landscaping",area:"Walsall",reviews:82,rating:5.0,website:"no",phone:"+44 7907 197201",address:"43 Wood Common Grange, Pelsall WS3 5EZ"},
+  {name:"Gardens Of Eden",niche:"landscaping",area:"Walsall",reviews:60,rating:5.0,website:"no",phone:"+44 7950 150785",address:"8b Catshill Rd, Brownhills WS8 6BL"},
+  {name:"Inside Out Building & Landscaping",niche:"landscaping",area:"Dudley",reviews:39,rating:4.7,website:"no",phone:"+44 121 798 2742",address:"39 Halesowen Rd, Rowley Regis DY2 9QD"},
+  {name:"Bricks & Roses",niche:"landscaping",area:"Birmingham",reviews:17,rating:5.0,website:"no",phone:"+44 7816 620841",address:"28 Poulton Cl, Birmingham B13 9SD"},
+  {name:"DRG Landscaping",niche:"landscaping",area:"Halesowen",reviews:15,rating:5.0,website:"no",phone:"+44 1384 438591",address:"68 Mendip Rd, Halesowen B63 1JA"},
+
+  // ─── BRICKLAYING & MASONRY ────────────────────────────────────────────────
+  {name:"Levels Bricklaying & Construction",niche:"bricklaying",area:"Tamworth",reviews:34,rating:5.0,website:"no",phone:"+44 7572 780444",address:"50 Ralph Cres, Kingsbury B78 2HL"},
+  {name:"BK Brickwork and Building",niche:"bricklaying",area:"Sutton Coldfield",reviews:43,rating:5.0,website:"no",phone:"+44 7846 515524",address:"Sandy Croft, Sutton Coldfield B72 1JG"},
+  {name:"Lockley Brickworks Ltd",niche:"bricklaying",area:"West Bromwich",reviews:7,rating:5.0,website:"no",phone:"+44 7774 359704",address:"126 Ruskin St, West Bromwich B71 1LW"},
+  {name:"Onpoint Brickwork",niche:"bricklaying",area:"Birmingham",reviews:16,rating:5.0,website:"no",phone:"+44 7495 032848",address:"Pitmaston Rd, Birmingham B28 9PP"},
+  {name:"Chris Kirk Brickwork",niche:"bricklaying",area:"Birmingham",reviews:15,rating:4.8,website:"no",phone:"+44 7773 492509",address:"Glastonbury Rd, Birmingham B14 4DS"},
+  {name:"AK Construction & Maintenance",niche:"bricklaying",area:"Birmingham",reviews:14,rating:5.0,website:"no",phone:"+44 7961 214079",address:"22 Beacon View, Rednal B45 9LP"},
+];
+
+// ─── Niche config ──────────────────────────────────────────────────────────
+const nicheLabels = {
+  barber:      { label: "✂️ Barbers",       cls: "niche-barber" },
+  dental:      { label: "🦷 Dental",        cls: "niche-dental" },
+  restaurant:  { label: "🍽️ Restaurant",    cls: "niche-restaurant" },
+  plumber:     { label: "🔧 Plumbing",      cls: "niche-plumber" },
+  electrician: { label: "⚡ Electrician",   cls: "niche-electrician" },
+  painter:     { label: "🖌️ Painter",       cls: "niche-painter" },
+  roofing:     { label: "🏗️ Roofing",       cls: "niche-roofing" },
+  landscaping: { label: "🌿 Landscaping",   cls: "niche-landscaping" },
+  bricklaying: { label: "🧱 Bricklaying",   cls: "niche-bricklaying" },
+};
+
+// ─── State ─────────────────────────────────────────────────────────────────
+let activeNiche = "";
+let sortCol = "reviews";
+let sortDir = -1;
+
+// ─── Build pills ───────────────────────────────────────────────────────────
+function buildPills() {
+  const container = document.getElementById('nichePills');
+  const all = document.createElement('button');
+  all.className = 'pill active';
+  all.textContent = 'All Niches';
+  all.dataset.niche = '';
+  all.onclick = () => setNiche('');
+  container.appendChild(all);
+
+  Object.entries(nicheLabels).forEach(([key, val]) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill';
+    btn.textContent = val.label;
+    btn.dataset.niche = key;
+    btn.onclick = () => setNiche(key);
+    container.appendChild(btn);
+  });
+}
+
+function setNiche(n) {
+  activeNiche = n;
+  document.querySelectorAll('.pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.niche === n);
+  });
+  render();
+}
+
+// ─── Priority helper ────────────────────────────────────────────────────────
+function getPriority(lead) {
+  if (lead.reviews >= 150 && lead.website === 'no') return 'high';
+  if (lead.reviews >= 50 && lead.website === 'no') return 'mid';
+  return 'low';
+}
+
+// ─── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const area   = document.getElementById('areaFilter').value;
+  const web    = document.getElementById('websiteFilter').value;
+
+  let data = leads.filter(l => {
+    if (activeNiche && l.niche !== activeNiche) return false;
+    if (area && !l.area.toLowerCase().includes(area.toLowerCase())) return false;
+    if (web === 'no' && l.website !== 'no') return false;
+    if (web === 'yes' && l.website === 'no') return false;
+    if (search && !l.name.toLowerCase().includes(search) && !l.area.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  // Sort
+  data.sort((a, b) => {
+    let av = a[sortCol], bv = b[sortCol];
+    if (typeof av === 'string') av = av.toLowerCase();
+    if (typeof bv === 'string') bv = bv.toLowerCase();
+    if (av < bv) return sortDir;
+    if (av > bv) return -sortDir;
+    return 0;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  if (data.length === 0) {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('leadsTable').style.display = 'none';
+  } else {
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('leadsTable').style.display = '';
+    data.forEach(l => {
+      const pr = getPriority(l);
+      const ni = nicheLabels[l.niche];
+      const stars = '★'.repeat(Math.floor(l.rating)) + (l.rating % 1 >= 0.5 ? '½' : '');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="priority-${pr}" title="${pr} priority"></span></td>
+        <td><div class="business-name" title="${l.name}">${l.name}</div></td>
+        <td><span class="niche-tag ${ni.cls}">${ni.label}</span></td>
+        <td><span class="area-tag">${l.area}</span></td>
+        <td><span style="color:var(--text);font-weight:500">${l.reviews.toLocaleString()}</span></td>
+        <td><span class="stars">${stars}</span><span class="review-count">${l.rating}</span></td>
+        <td>${l.website === 'no'
+          ? '<span class="website-no">✓ No Website</span>'
+          : l.website === 'check'
+          ? '<span style="color:var(--accent);font-size:11px">⚠ Check</span>'
+          : '<span class="website-yes">✗ Has Site</span>'}</td>
+        <td>${l.phone
+          ? `<a class="phone-link" href="tel:${l.phone}">${l.phone}</a>`
+          : '<span class="no-phone">—</span>'}</td>
+        <td><span class="no-data" title="${l.address}">${l.address.substring(0,35)}…</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('shownCount').textContent = data.length;
+
+  // Update global stats
+  document.getElementById('totalCount').textContent = leads.length;
+  document.getElementById('noWebCount').textContent = leads.filter(l => l.website === 'no').length;
+  document.getElementById('highPrioCount').textContent = leads.filter(l => getPriority(l) === 'high').length;
+  document.getElementById('nicheCount').textContent = Object.keys(nicheLabels).length;
+}
+
+// ─── Sort headers ───────────────────────────────────────────────────────────
+document.querySelectorAll('th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (sortCol === col) { sortDir *= -1; }
+    else { sortCol = col; sortDir = -1; }
+    document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+    th.classList.add('sorted');
+    render();
+  });
+});
+
+// ─── Filter events ──────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('areaFilter').addEventListener('change', render);
+document.getElementById('websiteFilter').addEventListener('change', render);
+
+// ─── Init ───────────────────────────────────────────────────────────────────
+buildPills();
+render();
+</script>
+</body>
+</html>
